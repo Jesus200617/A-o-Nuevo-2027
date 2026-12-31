@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Premios Año Nuevo 2027</title>
+
+    <!-- Configuración PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0a0d14">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Premios 2027">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0d14'/%3E%3Crect x='14' y='26' width='36' height='26' rx='4' fill='%23d4af37'/%3E%3Crect x='10' y='20' width='44' height='9' rx='3' fill='%23fde68a'/%3E%3Crect x='29' y='20' width='6' height='32' fill='%230a0d14' opacity='0.35'/%3E%3Cpath d='M32 20c-6-9-15-9-15-3s9 3 15 3zm0 0c6-9 15-9 15-3s-9 3-15 3z' fill='%23fef3c7'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0d14'/%3E%3Crect x='14' y='26' width='36' height='26' rx='4' fill='%23d4af37'/%3E%3Crect x='10' y='20' width='44' height='9' rx='3' fill='%23fde68a'/%3E%3Crect x='29' y='20' width='6' height='32' fill='%230a0d14' opacity='0.35'/%3E%3Cpath d='M32 20c-6-9-15-9-15-3s9 3 15 3zm0 0c6-9 15-9 15-3s-9 3-15 3z' fill='%23fef3c7'/%3E%3C/svg%3E">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-deep: #050811;
+            --gold-1: #fef3c7;
+            --gold-2: #f59e0b;
+            --gold-3: #d4af37;
+            --gold-4: #926f1b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% -10%, #1a2440 0%, #090e1c 45%, #04070f 100%);
+            color: #f8fafc;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        /* Lienzo de partículas doradas de fondo */
+        #bgParticles {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Lienzo de confeti en revelación */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 70;
+        }
+
+        /* Texto con gradiente dorado metálico */
+        .gold-text {
+            background: linear-gradient(135deg, #fffbeb 0%, #fde68a 30%, #d4af37 65%, #b45309 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Cuadrícula responsiva optimizada para tablet (9x6 en horizontal) */
+        .prizes-grid {
+            display: grid;
+            gap: 0.6rem;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        @media (min-width: 560px) {
+            .prizes-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 0.7rem;
+            }
+        }
+
+        @media (min-width: 720px) {
+            .prizes-grid {
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+                gap: 0.75rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .prizes-grid {
+                grid-template-columns: repeat(9, minmax(0, 1fr));
+                gap: 0.7rem;
+            }
+        }
+
+        /* Tarjeta de la cuadrícula con efecto shimmer y relieve 3D */
+        .grid-card {
+            position: relative;
+            aspect-ratio: 4 / 3;
+            border-radius: 0.9rem;
+            overflow: hidden;
+            cursor: pointer;
+            user-select: none;
+            background: linear-gradient(155deg, #1b2640 0%, #0d1424 100%);
+            border: 1.5px solid rgba(212, 175, 55, 0.35);
+            box-shadow:
+                0 10px 20px -8px rgba(0, 0, 0, 0.75),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        /* Marco interno sutil */
+        .grid-card::before {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border-radius: 0.6rem;
+            border: 1px solid rgba(253, 230, 138, 0.1);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Brillo animado (shimmer) al pasar cursor o tocar */
+        .grid-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -130%;
+            width: 80%;
+            height: 100%;
+            background: linear-gradient(
+                105deg,
+                transparent 0%,
+                rgba(254, 243, 199, 0.18) 50%,
+                transparent 100%
+            );
+            transform: skewX(-20deg);
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        @media (hover: hover) {
+            .grid-card:hover {
+                transform: translateY(-3px) scale(1.03);
+                border-color: rgba(253, 230, 138, 0.85);
+                box-shadow:
+                    0 14px 26px -8px rgba(0, 0, 0, 0.8),
+                    0 0 18px rgba(212, 175, 55, 0.28);
+            }
+            .grid-card:hover::after {
+                left: 140%;
+                transition: left 0.65s ease;
+            }
+        }
+
+        .grid-card:active {
+            transform: scale(0.95);
+            border-color: rgba(253, 230, 138, 0.95);
+        }
+
+        /* Tarjeta ya revelada en la cuadrícula */
+        .grid-card.is-revealed {
+            border-color: rgba(212, 175, 55, 0.8);
+            background: #0c1220;
+            box-shadow:
+                0 8px 18px -6px rgba(0, 0, 0, 0.7),
+                0 0 14px rgba(212, 175, 55, 0.18);
+        }
+
+        /* =========================================
+           MODAL SPOTLIGHT CON VOLTEO 3D
+           ========================================= */
+        .spotlight-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+        }
+
+        .spotlight-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .spotlight-stage {
+            perspective: 1400px;
+            transform: scale(0.72) translateY(28px);
+            opacity: 0;
+            transition: transform 0.38s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.28s ease;
+        }
+
+        .spotlight-backdrop.is-open .spotlight-stage {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+
+        .spotlight-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.72s cubic-bezier(0.32, 1.28, 0.56, 1);
+        }
+
+        .spotlight-card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .spotlight-face {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1.5rem;
+            overflow: hidden;
+        }
+
+        .spotlight-front {
+            background: linear-gradient(155deg, #1f2b49 0%, #0b1120 100%);
+            border: 3px solid rgba(253, 230, 138, 0.75);
+            box-shadow:
+                0 25px 60px -12px rgba(0, 0, 0, 0.9),
+                0 0 40px rgba(212, 175, 55, 0.25);
+        }
+
+        .spotlight-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(155deg, #141c2f 0%, #070b14 100%);
+            border: 3px solid rgba(253, 230, 138, 0.95);
+            box-shadow:
+                0 28px 70px -10px rgba(0, 0, 0, 0.95),
+                0 0 55px rgba(245, 158, 11, 0.35);
+        }
+
+        /* =========================================
+           MODAL DE CONFIRMACIÓN ELEGANTE
+           ========================================= */
+        .confirm-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease;
+        }
+
+        .confirm-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .confirm-box {
+            transform: scale(0.92) translateY(10px);
+            transition: transform 0.24s cubic-bezier(0.22, 1.25, 0.36, 1);
+        }
+
+        .confirm-backdrop.is-open .confirm-box {
+            transform: scale(1) translateY(0);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative">
+
+    <!-- Partículas doradas ambientales -->
+    <canvas id="bgParticles" aria-hidden="true"></canvas>
+    <!-- Confeti sutil al revelar premio -->
+    <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+    <!-- Barra superior compacta y festiva -->
+    <header class="sticky top-0 z-30 bg-[#070c18]/85 backdrop-blur-md border-b border-amber-400/20 px-3 sm:px-6 py-2.5">
+        <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+            
+            <!-- Título + Progreso -->
+            <div class="flex flex-wrap items-center gap-3">
+                <h1 class="text-base sm:text-xl font-black tracking-tight gold-text whitespace-nowrap">
+                    ✨ Premios Año Nuevo 2027 ✨
+                </h1>
+
+                <!-- Contador con barra de progreso dorada -->
+                <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-slate-900/90 border border-amber-400/30 shadow-inner">
+                    <span id="counterText" class="text-xs sm:text-sm font-bold text-amber-100 tabular-nums whitespace-nowrap">
+                        Reveladas: 0 / 54
+                    </span>
+                    <div class="w-16 sm:w-24 h-2 rounded-full bg-slate-800 overflow-hidden border border-amber-500/20">
+                        <div
+                            id="progressBar"
+                            class="h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-400 transition-all duration-300"
+                            style="width: 0%"
+                        ></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de control con confirmación de seguridad -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Botón discreto para instalar PWA (se muestra cuando el navegador soporta beforeinstallprompt) -->
+                <button
+                    id="installAppBtn"
+                    type="button"
+                    class="hidden inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] text-xs sm:text-sm font-semibold rounded-xl bg-amber-500/15 text-amber-200 border border-amber-400/50 hover:bg-amber-500/25 active:scale-95 transition cursor-pointer"
+                    title="Instalar en la pantalla principal"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+                    </svg>
+                    Instalar App
+                </button>
+
+                <button
+                    id="revealAllBtn"
+                    type="button"
+                    class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] text-xs sm:text-sm font-semibold rounded-xl bg-slate-800/90 text-amber-100 border border-amber-400/35 hover:bg-slate-700/90 active:scale-95 transition cursor-pointer"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    Voltear Todas
+                </button>
+
+                <button
+                    id="hideAllBtn"
+                    type="button"
+                    class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] text-xs sm:text-sm font-semibold rounded-xl bg-slate-900/90 text-slate-200 border border-slate-600/60 hover:bg-slate-800 active:scale-95 transition cursor-pointer"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                    </svg>
+                    Ocultar Todas
+                </button>
+
+                <button
+                    id="shuffleBtn"
+                    type="button"
+                    class="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[44px] text-xs sm:text-sm font-extrabold rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 shadow-lg shadow-amber-500/20 hover:brightness-105 active:scale-95 transition cursor-pointer"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    Mezclar / Nuevo Juego
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Tablero principal (9x6 en horizontal) -->
+    <main class="relative z-10 flex-1 w-full max-w-[1680px] mx-auto px-3 sm:px-5 py-3 sm:py-4 flex items-center">
+        <div id="gridContainer" class="prizes-grid w-full"></div>
+    </main>
+
+    <!-- ============================================================
+         MODAL SPOTLIGHT (TARJETA EN GRANDE AL CENTRO CON VOLTEO 3D)
+         ============================================================ -->
+    <div
+        id="spotlightModal"
+        class="spotlight-backdrop fixed inset-0 z-50 flex flex-col items-center justify-center p-4 sm:p-6 bg-slate-950/75 backdrop-blur-md"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Premio seleccionado"
+    >
+        <!-- Contenedor de la tarjeta en grande -->
+        <div class="spotlight-stage w-full max-w-[540px] flex flex-col items-center gap-4">
+            
+            <!-- Tarjeta 3D -->
+            <div class="w-full aspect-[4/3] relative">
+                <div id="spotlightInner" class="spotlight-card-inner">
+                    
+                    <!-- Cara frontal (Número) -->
+                    <div class="spotlight-face spotlight-front flex flex-col items-center justify-center p-6">
+                        <span class="text-xs sm:text-sm uppercase tracking-[0.25em] text-amber-300/80 font-semibold mb-2">
+                            Tarjeta Seleccionada
+                        </span>
+                        <span id="spotlightFrontNumber" class="text-7xl sm:text-8xl font-black gold-text select-none">
+                            1
+                        </span>
+                        <span class="mt-3 text-amber-200/70 text-xs sm:text-sm">
+                            Revelando premio...
+                        </span>
+                    </div>
+
+                    <!-- Cara trasera (Premio) -->
+                    <div class="spotlight-face spotlight-back flex items-center justify-center relative">
+                        <img
+                            id="spotlightImg"
+                            src=""
+                            alt="Premio"
+                            class="w-full h-full object-cover"
+                        />
+
+                        <!-- Respaldo visual si falta la imagen -->
+                        <div
+                            id="spotlightFallback"
+                            class="hidden w-full h-full flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#1f2940] via-[#101828] to-[#060911]"
+                        >
+                            <div class="w-20 h-20 rounded-2xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center mb-4 shadow-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-11 h-11 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+                                </svg>
+                            </div>
+                            <p id="spotlightFallbackTitle" class="text-2xl sm:text-3xl font-extrabold gold-text">
+                                Premio #1
+                            </p>
+                            <p id="spotlightFallbackPath" class="text-xs sm:text-sm text-slate-300 mt-1.5 font-mono bg-slate-900/80 px-3 py-1 rounded-lg border border-slate-700/70">
+                                (img/1.jpg)
+                            </p>
+                        </div>
+
+                        <!-- Etiqueta del número de tarjeta -->
+                        <span
+                            id="spotlightBadge"
+                            class="absolute top-3 left-3 px-3 py-1 text-xs sm:text-sm font-extrabold rounded-xl bg-slate-950/85 text-amber-200 border border-amber-400/50 backdrop-blur-sm shadow-lg"
+                        >
+                            #1
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de acción en el Spotlight -->
+            <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+                <button
+                    id="spotlightHideBtn"
+                    type="button"
+                    class="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[48px] text-sm font-semibold rounded-xl bg-slate-800/95 text-slate-100 border border-slate-500/60 hover:bg-slate-700 active:scale-95 transition cursor-pointer"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M3 3l3.59 3.59" />
+                    </svg>
+                    Volver a tapar
+                </button>
+
+                <button
+                    id="spotlightCloseBtn"
+                    type="button"
+                    class="inline-flex items-center justify-center gap-2 px-7 py-3 min-h-[48px] text-sm font-extrabold rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 shadow-xl shadow-amber-500/25 hover:brightness-105 active:scale-95 transition cursor-pointer"
+                >
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL DE CONFIRMACIÓN PERSONALIZADO (SIN window.confirm)
+         ============================================================ -->
+    <div
+        id="confirmModal"
+        class="confirm-backdrop fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirmTitle"
+        aria-describedby="confirmMessage"
+    >
+        <div class="confirm-box w-full max-w-md rounded-2xl bg-gradient-to-b from-[#131c31] to-[#0a0f1c] border border-amber-400/40 shadow-2xl p-6 text-center">
+            <div class="mx-auto w-12 h-12 rounded-2xl bg-amber-400/15 border border-amber-400/35 flex items-center justify-center mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+            </div>
+
+            <h2 id="confirmTitle" class="text-lg sm:text-xl font-extrabold text-amber-100">
+                Confirmar acción
+            </h2>
+            <p id="confirmMessage" class="text-sm text-slate-300 mt-2 leading-relaxed">
+                ¿Estás seguro?
+            </p>
+
+            <div class="mt-6 flex items-center justify-center gap-3">
+                <button
+                    id="confirmCancelBtn"
+                    type="button"
+                    class="flex-1 px-4 py-3 min-h-[46px] text-sm font-semibold rounded-xl bg-slate-800 text-slate-200 border border-slate-600/70 hover:bg-slate-700 active:scale-95 transition cursor-pointer"
+                >
+                    Cancelar
+                </button>
+                <button
+                    id="confirmAcceptBtn"
+                    type="button"
+                    class="flex-1 px-4 py-3 min-h-[46px] text-sm font-extrabold rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 shadow-lg shadow-amber-500/20 hover:brightness-105 active:scale-95 transition cursor-pointer"
+                >
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // CONFIGURACIÓN PRINCIPAL (edita estos valores si lo necesitas)
+        // ============================================================
+        const TOTAL_PREMIOS = 54;
+        const CARPETA_IMAGENES = 'img';
+        const EXTENSION = 'jpeg';
+        // ============================================================
+
+        // Referencias del DOM
+        const gridContainer = document.getElementById('gridContainer');
+        const counterText = document.getElementById('counterText');
+        const progressBar = document.getElementById('progressBar');
+
+        const revealAllBtn = document.getElementById('revealAllBtn');
+        const hideAllBtn = document.getElementById('hideAllBtn');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+
+        // Spotlight
+        const spotlightModal = document.getElementById('spotlightModal');
+        const spotlightInner = document.getElementById('spotlightInner');
+        const spotlightFrontNumber = document.getElementById('spotlightFrontNumber');
+        const spotlightImg = document.getElementById('spotlightImg');
+        const spotlightFallback = document.getElementById('spotlightFallback');
+        const spotlightFallbackTitle = document.getElementById('spotlightFallbackTitle');
+        const spotlightFallbackPath = document.getElementById('spotlightFallbackPath');
+        const spotlightBadge = document.getElementById('spotlightBadge');
+        const spotlightCloseBtn = document.getElementById('spotlightCloseBtn');
+        const spotlightHideBtn = document.getElementById('spotlightHideBtn');
+
+        // Modal de confirmación
+        const confirmModal = document.getElementById('confirmModal');
+        const confirmTitle = document.getElementById('confirmTitle');
+        const confirmMessage = document.getElementById('confirmMessage');
+        const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+        const confirmAcceptBtn = document.getElementById('confirmAcceptBtn');
+
+        // Estado del juego
+        let assignedImageIds = [];   // Índice = posición en tablero (0..53), Valor = número de imagen (1..54)
+        let revealedSet = new Set(); // Índices ya revelados
+        let activeIndex = null;      // Índice abierto actualmente en el spotlight
+        let flipTimer = null;
+        let pendingConfirmAction = null;
+
+        /**
+         * Construye la ruta de la imagen según las constantes globales.
+         */
+        function getImagePath(imageNumber) {
+            return `${CARPETA_IMAGENES}/${imageNumber}.${EXTENSION}`;
+        }
+
+        /**
+         * Algoritmo Fisher-Yates para barajar aleatoriamente un arreglo.
+         */
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        /**
+         * Actualiza el texto de progreso y la barra dorada superior.
+         */
+        function updateCounter() {
+            const count = revealedSet.size;
+            const pct = TOTAL_PREMIOS > 0 ? Math.round((count / TOTAL_PREMIOS) * 100) : 0;
+            counterText.textContent = `Reveladas: ${count} / ${TOTAL_PREMIOS}`;
+            progressBar.style.width = `${pct}%`;
+        }
+
+        /**
+         * Inicializa o reinicia el juego barajando las 54 imágenes.
+         */
+        function initGame() {
+            const baseIds = Array.from({ length: TOTAL_PREMIOS }, (_, idx) => idx + 1);
+            assignedImageIds = shuffleArray(baseIds);
+            revealedSet.clear();
+            renderBoard();
+        }
+
+        /**
+         * Renderiza las 54 tarjetas en la cuadrícula principal.
+         */
+        function renderBoard() {
+            gridContainer.innerHTML = '';
+
+            assignedImageIds.forEach((imageNumber, index) => {
+                const cardNumber = index + 1;
+                const isRevealed = revealedSet.has(index);
+                const imagePath = getImagePath(imageNumber);
+
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = `grid-card flex items-center justify-center ${isRevealed ? 'is-revealed' : ''}`;
+                card.setAttribute('aria-label', isRevealed ? `Ver premio de tarjeta ${cardNumber}` : `Abrir tarjeta ${cardNumber}`);
+
+                if (!isRevealed) {
+                    // Cara oculta: solo número elegante y dorado
+                    card.innerHTML = `
+                        <span class="relative z-10 text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight gold-text select-none">
+                            ${cardNumber}
+                        </span>
+                    `;
+                } else {
+                    // Cara revelada: miniatura de imagen + respaldo elegante + etiqueta de número
+                    const img = document.createElement('img');
+                    img.src = imagePath;
+                    img.alt = `Premio #${imageNumber}`;
+                    img.className = 'w-full h-full object-cover';
+                    img.loading = 'lazy';
+
+                    const fallback = document.createElement('div');
+                    fallback.className = 'hidden w-full h-full flex-col items-center justify-center p-1.5 text-center bg-gradient-to-br from-[#1b2438] via-[#111827] to-[#090d16]';
+                    fallback.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 sm:w-7 sm:h-7 text-amber-400 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+                        </svg>
+                        <span class="text-[10px] sm:text-[11px] font-bold text-amber-200 leading-tight">
+                            Premio #${imageNumber}
+                        </span>
+                        <span class="text-[8px] sm:text-[9px] text-slate-400 leading-tight truncate max-w-full">
+                            (${imagePath})
+                        </span>
+                    `;
+
+                    img.onerror = () => {
+                        img.classList.add('hidden');
+                        fallback.classList.remove('hidden');
+                        fallback.classList.add('flex');
+                    };
+
+                    const badge = document.createElement('span');
+                    badge.className = 'absolute top-1 left-1 z-10 px-1.5 py-0.5 text-[10px] font-extrabold rounded-md bg-slate-950/85 text-amber-200 border border-amber-400/45';
+                    badge.textContent = `#${cardNumber}`;
+
+                    card.appendChild(img);
+                    card.appendChild(fallback);
+                    card.appendChild(badge);
+                }
+
+                card.addEventListener('click', () => openSpotlight(index));
+                gridContainer.appendChild(card);
+            });
+
+            updateCounter();
+        }
+
+        /**
+         * Abre la tarjeta en el centro de la pantalla (Spotlight) y realiza el volteo 3D.
+         */
+        function openSpotlight(index) {
+            if (flipTimer) {
+                clearTimeout(flipTimer);
+                flipTimer = null;
+            }
+
+            activeIndex = index;
+            const cardNumber = index + 1;
+            const imageNumber = assignedImageIds[index];
+            const imagePath = getImagePath(imageNumber);
+            const wasAlreadyRevealed = revealedSet.has(index);
+
+            // Reset de cara frontal y trasera
+            spotlightFrontNumber.textContent = cardNumber;
+            spotlightBadge.textContent = `#${cardNumber}`;
+
+            // Configurar imagen + fallback
+            spotlightImg.classList.remove('hidden');
+            spotlightFallback.classList.add('hidden');
+            spotlightFallback.classList.remove('flex');
+            spotlightFallbackTitle.textContent = `Premio #${imageNumber}`;
+            spotlightFallbackPath.textContent = `(${imagePath})`;
+
+            spotlightImg.onerror = () => {
+                spotlightImg.classList.add('hidden');
+                spotlightFallback.classList.remove('hidden');
+                spotlightFallback.classList.add('flex');
+            };
+            spotlightImg.src = imagePath;
+
+            // Mostrar cara frontal primero
+            spotlightInner.classList.remove('is-flipped');
+            spotlightModal.classList.add('is-open');
+
+            // Si no estaba revelada, marcarla como revelada al voltearse
+            if (!wasAlreadyRevealed) {
+                flipTimer = setTimeout(() => {
+                    spotlightInner.classList.add('is-flipped');
+                    revealedSet.add(index);
+                    launchGoldConfetti();
+                }, 260);
+            } else {
+                // Si ya estaba revelada, voltear rápido para mostrarla de nuevo
+                flipTimer = setTimeout(() => {
+                    spotlightInner.classList.add('is-flipped');
+                }, 120);
+            }
+        }
+
+        /**
+         * Cierra el modal Spotlight y actualiza la cuadrícula.
+         */
+        function closeSpotlight() {
+            if (flipTimer) {
+                clearTimeout(flipTimer);
+                flipTimer = null;
+            }
+            spotlightModal.classList.remove('is-open');
+            activeIndex = null;
+            renderBoard();
+        }
+
+        /**
+         * Vuelve a tapar la tarjeta abierta actualmente (por si fue error).
+         */
+        function hideCurrentCard() {
+            if (activeIndex !== null) {
+                revealedSet.delete(activeIndex);
+            }
+            closeSpotlight();
+        }
+
+        // Eventos del modal Spotlight
+        spotlightCloseBtn.addEventListener('click', closeSpotlight);
+        spotlightHideBtn.addEventListener('click', hideCurrentCard);
+        spotlightModal.addEventListener('click', (e) => {
+            if (e.target === spotlightModal) {
+                closeSpotlight();
+            }
+        });
+
+        /**
+         * Abre el modal de confirmación personalizado (sin usar window.confirm).
+         */
+        function openConfirm({ title, message, acceptText, onConfirm }) {
+            confirmTitle.textContent = title;
+            confirmMessage.textContent = message;
+            confirmAcceptBtn.textContent = acceptText;
+            pendingConfirmAction = onConfirm;
+            confirmModal.classList.add('is-open');
+        }
+
+        function closeConfirm() {
+            confirmModal.classList.remove('is-open');
+            pendingConfirmAction = null;
+        }
+
+        confirmCancelBtn.addEventListener('click', closeConfirm);
+        confirmAcceptBtn.addEventListener('click', () => {
+            const action = pendingConfirmAction;
+            closeConfirm();
+            if (typeof action === 'function') action();
+        });
+        confirmModal.addEventListener('click', (e) => {
+            if (e.target === confirmModal) closeConfirm();
+        });
+
+        // Cerrar modales con tecla Escape
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (confirmModal.classList.contains('is-open')) {
+                    closeConfirm();
+                } else if (spotlightModal.classList.contains('is-open')) {
+                    closeSpotlight();
+                }
+            }
+        });
+
+        // Botones superiores con confirmación obligatoria
+        revealAllBtn.addEventListener('click', () => {
+            openConfirm({
+                title: '¿Voltear todas las tarjetas?',
+                message: `¿Seguro que quieres voltear las ${TOTAL_PREMIOS} tarjetas y mostrar todos los premios en el tablero?`,
+                acceptText: 'Sí, voltear todas',
+                onConfirm: () => {
+                    for (let i = 0; i < TOTAL_PREMIOS; i++) revealedSet.add(i);
+                    renderBoard();
+                    launchGoldConfetti();
+                }
+            });
+        });
+
+        hideAllBtn.addEventListener('click', () => {
+            openConfirm({
+                title: '¿Ocultar todas las tarjetas?',
+                message: 'Se volverán a tapar todas las tarjetas sin cambiar el orden actual de los premios.',
+                acceptText: 'Sí, ocultar todas',
+                onConfirm: () => {
+                    revealedSet.clear();
+                    renderBoard();
+                }
+            });
+        });
+
+        shuffleBtn.addEventListener('click', () => {
+            openConfirm({
+                title: '¿Reiniciar y mezclar?',
+                message: '¿Seguro que quieres reiniciar y mezclar los premios? Se ocultarán todas las tarjetas reveladas.',
+                acceptText: 'Sí, mezclar',
+                onConfirm: () => {
+                    initGame();
+                }
+            });
+        });
+
+        // ============================================================
+        // PARTÍCULAS DORADAS AMBIENTALES (LIGERO PARA TABLET)
+        // ============================================================
+        const bgCanvas = document.getElementById('bgParticles');
+        const bgCtx = bgCanvas.getContext('2d');
+        let bgDots = [];
+
+        function resizeCanvases() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+
+        function initBgParticles() {
+            resizeCanvases();
+            const count = Math.min(48, Math.floor((window.innerWidth * window.innerHeight) / 26000));
+            bgDots = Array.from({ length: count }, () => ({
+                x: Math.random() * bgCanvas.width,
+                y: Math.random() * bgCanvas.height,
+                r: Math.random() * 1.8 + 0.6,
+                vx: (Math.random() - 0.5) * 0.22,
+                vy: -Math.random() * 0.28 - 0.08,
+                alpha: Math.random() * 0.45 + 0.15,
+                phase: Math.random() * Math.PI * 2
+            }));
+        }
+
+        function animateBgParticles() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            for (const d of bgDots) {
+                d.x += d.vx;
+                d.y += d.vy;
+                d.phase += 0.018;
+
+                if (d.y < -10) {
+                    d.y = bgCanvas.height + 10;
+                    d.x = Math.random() * bgCanvas.width;
+                }
+                if (d.x < -10) d.x = bgCanvas.width + 10;
+                if (d.x > bgCanvas.width + 10) d.x = -10;
+
+                const twinkle = d.alpha * (0.65 + 0.35 * Math.sin(d.phase));
+                bgCtx.beginPath();
+                bgCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                bgCtx.fillStyle = `rgba(253, 230, 138, ${twinkle.toFixed(3)})`;
+                bgCtx.fill();
+            }
+            requestAnimationFrame(animateBgParticles);
+        }
+
+        // ============================================================
+        // CONFETI DORADO SUTIL AL REVELAR
+        // ============================================================
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const confettiCtx = confettiCanvas.getContext('2d');
+        let confettiPieces = [];
+        let confettiRunning = false;
+
+        function launchGoldConfetti() {
+            const colors = ['#fef08a', '#fde68a', '#f59e0b', '#d4af37', '#ffffff'];
+            const originX = window.innerWidth / 2;
+            const originY = window.innerHeight / 2;
+
+            for (let i = 0; i < 42; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 7 + 3;
+                confettiPieces.push({
+                    x: originX,
+                    y: originY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2.5,
+                    size: Math.random() * 6 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 1,
+                    decay: Math.random() * 0.018 + 0.014,
+                    rot: Math.random() * Math.PI,
+                    vRot: (Math.random() - 0.5) * 0.25
+                });
+            }
+
+            if (!confettiRunning) {
+                confettiRunning = true;
+                requestAnimationFrame(animateConfetti);
+            }
+        }
+
+        function animateConfetti() {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+            confettiPieces = confettiPieces.filter(p => p.life > 0);
+            for (const p of confettiPieces) {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.16; // gravedad suave
+                p.rot += p.vRot;
+                p.life -= p.decay;
+
+                confettiCtx.save();
+                confettiCtx.translate(p.x, p.y);
+                confettiCtx.rotate(p.rot);
+                confettiCtx.globalAlpha = Math.max(0, p.life);
+                confettiCtx.fillStyle = p.color;
+                confettiCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+                confettiCtx.restore();
+            }
+
+            if (confettiPieces.length > 0) {
+                requestAnimationFrame(animateConfetti);
+            } else {
+                confettiRunning = false;
+            }
+        }
+
+        // Eventos globales
+        window.addEventListener('resize', resizeCanvases);
+        window.addEventListener('DOMContentLoaded', () => {
+            initBgParticles();
+            animateBgParticles();
+            initGame();
+        });
+
+        // ============================================================
+        // SOPORTE PWA: BOTÓN "INSTALAR APP" Y SERVICE WORKER
+        // ============================================================
+        const installAppBtn = document.getElementById('installAppBtn');
+        let deferredInstallPrompt = null;
+
+        // Escucha el evento nativo de instalación en Android/Chrome
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            deferredInstallPrompt = event;
+            if (installAppBtn) {
+                installAppBtn.classList.remove('hidden');
+            }
+        });
+
+        // Lanza el prompt nativo al presionar "Instalar App"
+        if (installAppBtn) {
+            installAppBtn.addEventListener('click', async () => {
+                if (!deferredInstallPrompt) return;
+                try {
+                    deferredInstallPrompt.prompt();
+                    await deferredInstallPrompt.userChoice;
+                } catch (err) {
+                    console.warn('No se pudo abrir el aviso de instalación:', err);
+                } finally {
+                    deferredInstallPrompt = null;
+                    installAppBtn.classList.add('hidden');
+                }
+            });
+        }
+
+        // Oculta el botón si la app ya quedó instalada
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            if (installAppBtn) {
+                installAppBtn.classList.add('hidden');
+            }
+        });
+
+        // Registro seguro del Service Worker (solo en https o localhost)
+        window.addEventListener('load', () => {
+            try {
+                const isLocalhost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+                const isSecure = window.location.protocol === 'https:' || isLocalhost;
+
+                if ('serviceWorker' in navigator && isSecure) {
+                    navigator.serviceWorker.register('./sw.js').catch((err) => {
+                        console.warn('Service Worker no registrado:', err);
+                    });
+                }
+            } catch (err) {
+                console.warn('Error al inicializar Service Worker:', err);
+            }
+        });
+    </script>
+</body>
+</html>
