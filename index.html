@@ -574,6 +574,9 @@
             gridContainer.innerHTML = '';
 
             assignedImageIds.forEach((imageNumber, index) => {
+                if(imageNumber == 3){
+                    
+                }else{
                 const cardNumber = index + 1;
                 const isRevealed = revealedSet.has(index);
                 const imagePath = getImagePath(imageNumber);
@@ -629,6 +632,7 @@
 
                 card.addEventListener('click', () => openSpotlight(index));
                 gridContainer.appendChild(card);
+                }
             });
 
             updateCounter();
